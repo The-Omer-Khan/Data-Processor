@@ -5,9 +5,9 @@ import webbrowser
 from tkinter.ttk import Progressbar
 from tkinter import ttk, Tk, Label, StringVar, Text, Scrollbar, Frame, filedialog, PhotoImage, messagebox, simpledialog
 
-# from Code.duplicate_helpers import *
-# from Code.email_helpers import *
-# from Code.name_helpers import *
+from Code.duplicate_helpers import *
+from Code.email_helpers import *
+from Code.name_helpers import *
 
 
 # Implemented by Omer Khan
@@ -356,7 +356,37 @@ def main():
         return True
 
     def start_button_clicked():
-        print("setup required")
+        if not check_folders():
+            return
+
+        if not input_files.get():
+            messagebox.showerror("No files selected",
+                                 "Please select files to process.", parent=root)
+            return
+
+        source = center_dialog(root, "source",
+                               "What is source for these files? ")
+        if not source:
+            messagebox.showerror("No source",
+                                 "Please provide a source for these files.", parent=root)
+            return
+
+        opt = get_selected_option()
+
+        if opt == "Remove Email Duplicates":
+            start_processing(input_files, output_directory, log_directory, source, log_widget,
+                             progress_var, root, progress_bar, True)
+        elif opt == "Remote Phone Duplicates":
+            start_processing(input_files, output_directory, log_directory, source, log_widget,
+                             progress_var, root, progress_bar, False)
+        elif opt == "Complete Name":
+            process_names(input_files, output_directory, log_directory, log_widget,
+                          progress_var, root, source)
+        elif opt == "Email Type Separator":
+            separator_start(input_files, output_directory, log_directory, source,
+                            log_widget, progress_var, root, progress_bar)
+        else:
+            messagebox.showerror("No tool selected", "Please select a tool to run.", parent=root)
 
     start_btn.configure(command=start_button_clicked)
 
